@@ -1,10 +1,9 @@
 import React, { useContext } from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
-import { useNavigation, Link } from "@react-navigation/native";
+import { Link } from "@react-navigation/native";
 import { AuthContext } from "./AuthContext";
 
 export default function SignIn() {
-  const navigation = useNavigation();
   const { signIn } = useContext(AuthContext);
 
   return (
