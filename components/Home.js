@@ -9,17 +9,10 @@ import {
 } from "react-native";
 
 import ItemTask from "./ItemTask";
-import { AuthContext } from "./AuthContext";
 
 export default function Home({ navigation }) {
   const [task, setTask] = useState("");
   const [taskList, setTaskList] = useState([]);
-
-  const { signOut } = useContext(AuthContext);
-
-  function handleInputText(text) {
-    setTask(text);
-  }
 
   function handleAddButton() {
     const title = task.trim();
@@ -42,36 +35,8 @@ export default function Home({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Moje úlohy</Text>
-
-      <View style={styles.buttons}>
-        <Button
-          title="Profile"
-          onPress={() => navigation.navigate("Profile")}
-        />
-
-        <Button title="Sign Out" color="red" onPress={signOut} />
-      </View>
-
-      <View style={styles.inputContainer}>
-        <TextInput
-          value={task}
-          onChangeText={handleInputText}
-          style={styles.input}
-          placeholder="Zadaj ulohu ..."
-        />
-
-        <Button onPress={handleAddButton} title="ADD" />
-      </View>
-
-      <FlatList
-        data={taskList}
-        renderItem={({ item }) => (
-          <ItemTask task={item} changeStyle={changeStyleDone} />
-        )}
-        keyExtractor={(item) => item.id}
-      />
+    <View style={styles.buttons}>
+      <Button title="Profile" onPress={() => navigation.navigate("Profile")} />
     </View>
   );
 }
