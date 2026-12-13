@@ -1,34 +1,51 @@
 import React, { useContext, useState } from "react";
-import { View, Text, Button, StyleSheet, TextInput, Alert } from "react-native";
+import { View, Text, Button, StyleSheet, TextInput } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+
 import { AuthContext } from "./AuthContext";
+import { createUser } from "../util/auth";
+import { ulozProfil } from "../util/database";
+import { prelozChybu } from "../util/chyby";
 
 export default function SignUp() {
   const navigation = useNavigation();
-  const { signUp } = useContext(AuthContext);
+  const { authenticate } = useContext(AuthContext);
 
-  const [name, setName] = useState("");
+  const [meno, setMeno] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [heslo, setHeslo] = useState("");
+  const [chyba, setChyba] = useState(null);
+  const [nacitava, setNacitava] = useState(false);
 
-  function handleSignUp() {
-    const error = signUp(name, email, password);
+  async function registruj() {
+    // 1 · očisti a over – zlé údaje na server vôbec nepošleme
+    const cistyEmail = email.trim().toLowerCase();
 
-    if (error) {
-      Alert.alert("Chyba pri registrácii", error);
+    if (!cistyEmail.includes("@") || heslo.length < 6) {
+      setChyba("Zadaj platný e-mail a heslo aspoň 6 znakov.");
       return;
     }
 
-    Alert.alert("Registrácia úspešná", "Teraz sa môžeš prihlásiť.", [
-      {
-        text: "Pokračovať",
-        onPress: () => navigation.goBack(),
-      },
-    ]);
-  }
+    setChyba(null);
+    setNacitava(true);
 
-  function onSignIn() {
-    navigation.goBack();
+    try {
+      // 2 · registrácia – POST na Firebase Auth vráti idToken a localId
+      const data = await createUser(cistyEmail, heslo);
+
+      // 3 · profil – PUT do users/localId (heslo do databázy NIKDY)
+      await ulozProfil(data.localId, data.idToken, {
+        meno: meno.trim(),
+        email: cistyEmail,
+        vytvorene: new Date().toISOString(),
+      });
+
+      // 4 · prihlásený – navigácia sama prepne na Home
+      authenticate(data);
+    } catch (e) {
+      setChyba(prelozChybu(e.message));
+      setNacitava(false);
+    }
   }
 
   return (
@@ -38,8 +55,8 @@ export default function SignUp() {
       <TextInput
         style={styles.input}
         placeholder="Meno"
-        value={name}
-        onChangeText={setName}
+        value={meno}
+        onChangeText={setMeno}
       />
 
       <TextInput
@@ -54,14 +71,20 @@ export default function SignUp() {
       <TextInput
         style={styles.input}
         placeholder="Heslo (min. 6 znakov)"
-        value={password}
-        onChangeText={setPassword}
+        value={heslo}
+        onChangeText={setHeslo}
         secureTextEntry
       />
 
-      <Button title="Zaregistrovať sa" onPress={handleSignUp} />
+      {chyba && <Text style={styles.error}>{chyba}</Text>}
 
-      <Button title="Späť na prihlásenie" onPress={onSignIn} />
+      <Button
+        title={nacitava ? "Vytváram účet…" : "Zaregistrovať sa"}
+        onPress={registruj}
+        disabled={nacitava}
+      />
+
+      <Button title="Späť na prihlásenie" onPress={() => navigation.goBack()} />
     </View>
   );
 }
@@ -86,5 +109,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
+  },
+  error: {
+    color: "red",
+    textAlign: "center",
   },
 });

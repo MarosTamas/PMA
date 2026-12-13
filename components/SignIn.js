@@ -1,19 +1,42 @@
 import React, { useContext, useState } from "react";
-import { View, Text, Button, StyleSheet, TextInput, Alert } from "react-native";
+import { View, Text, Button, StyleSheet, TextInput } from "react-native";
 import { Link } from "@react-navigation/native";
+
 import { AuthContext } from "./AuthContext";
+import { login } from "../util/auth";
+import { prelozChybu } from "../util/chyby";
+
+// Len na testovanie: true = e-mail a heslo sú vopred vyplnené,
+// stačí kliknúť na „Prihlásiť sa“. Pred odovzdaním prepni na false.
+const DEV_SKIP_LOGIN = true;
+const TEST_EMAIL = "test@test.sk";
+const TEST_HESLO = "test123";
 
 export default function SignIn() {
-  const { signIn } = useContext(AuthContext);
+  const { authenticate } = useContext(AuthContext);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(DEV_SKIP_LOGIN ? TEST_EMAIL : "");
+  const [heslo, setHeslo] = useState(DEV_SKIP_LOGIN ? TEST_HESLO : "");
+  const [chyba, setChyba] = useState(null);
+  const [nacitava, setNacitava] = useState(false);
 
-  function handleSignIn() {
-    const error = signIn(email, password);
+  async function prihlas() {
+    const cistyEmail = email.trim().toLowerCase();
 
-    if (error) {
-      Alert.alert("Chyba pri prihlásení", error);
+    if (!cistyEmail || !heslo) {
+      setChyba("Vyplň e-mail a heslo.");
+      return;
+    }
+
+    setChyba(null);
+    setNacitava(true);
+
+    try {
+      const data = await login(cistyEmail, heslo);
+      authenticate(data); // žiadne navigate('Home') – Home sa ukáže sám
+    } catch (e) {
+      setChyba(prelozChybu(e.message));
+      setNacitava(false);
     }
   }
 
@@ -33,12 +56,18 @@ export default function SignIn() {
       <TextInput
         style={styles.input}
         placeholder="Heslo"
-        value={password}
-        onChangeText={setPassword}
+        value={heslo}
+        onChangeText={setHeslo}
         secureTextEntry
       />
 
-      <Button title="Prihlásiť sa" onPress={handleSignIn} />
+      {chyba && <Text style={styles.error}>{chyba}</Text>}
+
+      <Button
+        title={nacitava ? "Prihlasujem…" : "Prihlásiť sa"}
+        onPress={prihlas}
+        disabled={nacitava}
+      />
 
       <Link screen="SignUp">Nemám účet? Zaregistrovať sa</Link>
     </View>
@@ -65,5 +94,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
+  },
+  error: {
+    color: "red",
+    textAlign: "center",
   },
 });

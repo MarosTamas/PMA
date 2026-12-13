@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -9,10 +9,21 @@ import {
 } from "react-native";
 
 import ItemTask from "./ItemTask";
+import { AuthContext } from "./AuthContext";
+import { nacitajProfil } from "../util/database";
 
 export default function Home({ navigation }) {
+  const { user, logout } = useContext(AuthContext);
+  const [profil, setProfil] = useState(null);
+
   const [task, setTask] = useState("");
   const [taskList, setTaskList] = useState([]);
+
+  // profil z databázy načítame raz, keď sa Home zobrazí
+  useEffect(() => {
+    if (!user) return;
+    nacitajProfil(user.uid, user.token).then(setProfil).catch(logout);
+  }, [user]);
 
   function handleAddButton() {
     const title = task.trim();
@@ -35,8 +46,34 @@ export default function Home({ navigation }) {
   }
 
   return (
-    <View style={styles.buttons}>
-      <Button title="Profile" onPress={() => navigation.navigate("Profile")} />
+    <View style={styles.container}>
+      <Text style={styles.title}>Ahoj, {profil?.meno ?? "…"}</Text>
+      <Text style={styles.email}>{user?.email}</Text>
+
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={styles.input}
+          placeholder="Nová úloha"
+          value={task}
+          onChangeText={setTask}
+        />
+        <Button title="Pridať" onPress={handleAddButton} />
+      </View>
+
+      <FlatList
+        data={taskList}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ItemTask task={item} changeStyle={changeStyleDone} />
+        )}
+      />
+
+      <View style={styles.buttons}>
+        <Button
+          title="Profile"
+          onPress={() => navigation.navigate("Profile")}
+        />
+      </View>
     </View>
   );
 }
@@ -52,6 +89,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     margin: 15,
+  },
+  email: {
+    textAlign: "center",
+    color: "#333",
+    marginBottom: 10,
   },
   buttons: {
     flexDirection: "row",

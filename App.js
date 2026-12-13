@@ -14,12 +14,12 @@ import Profile from "./components/Profile";
 const Stack = createNativeStackNavigator();
 
 function Navigation() {
-  const { isSignedIn } = useContext(AuthContext);
+  const { isAuthenticated } = useContext(AuthContext);
 
   return (
     <NavigationContainer>
       <Stack.Navigator>
-        {!isSignedIn ? (
+        {!isAuthenticated ? (
           <>
             <Stack.Screen
               name="SignIn"

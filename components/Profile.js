@@ -4,13 +4,13 @@ import { View, Text, Button, StyleSheet } from "react-native";
 import { AuthContext } from "./AuthContext";
 
 export default function Profile({ navigation }) {
-  const { signOut } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Môj profil</Text>
 
-      <Text>Vitaj vo svojom profile!</Text>
+      <Text>Prihlásený ako {user?.email}</Text>
 
       <View style={styles.buttons}>
         <Button
@@ -33,7 +33,7 @@ export default function Profile({ navigation }) {
           onPress={() => navigation.popToTop()}
         />
 
-        <Button title="Sign Out" color="red" onPress={signOut} />
+        <Button title="Odhlásiť sa" color="red" onPress={logout} />
       </View>
     </View>
   );
