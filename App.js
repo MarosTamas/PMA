@@ -1,88 +1,61 @@
+import React, { useContext } from "react";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
-import {
-  StyleSheet,
-  TextInput,
-  View,
-  Text,
-  Button,
-  FlatList,
-} from "react-native";
-import ItemTask from "./components/ItemTask";
 
-export default function App() {
-  const [task, setTask] = useState("");
-  const [taskList, setTaskList] = useState([]);
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-  function handleInputText(text) {
-    setTask(text);
-  }
+import { AuthContext, AuthProvider } from "./components/AuthContext";
 
-  function handleAddButton() {
-    const title = task.trim();
-    if (!title) return;
+import SignIn from "./components/SignIn";
+import SignUp from "./components/SignUp";
+import Home from "./components/Home";
+import Profile from "./components/Profile";
 
-    const id = "id" + Math.random().toString(16).slice(2);
+const Stack = createNativeStackNavigator();
 
-    setTaskList((currentTasks) => [
-      ...currentTasks,
-      { title, done: false, id },
-    ]);
-    setTask("");
-  }
-
-  function changeStyleDone(id) {
-    setTaskList((currentTasks) =>
-      currentTasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
-    );
-  }
+function Navigation() {
+  const { isAuthenticated } = useContext(AuthContext);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          value={task}
-          onChangeText={handleInputText}
-          style={styles.input}
-          placeholder="Zadaj ulohu ..."
-        />
-        <Button onPress={handleAddButton} title="ADD" />
-      </View>
-      <FlatList
-        data={taskList}
-        renderItem={({ item }) => (
-          <ItemTask task={item} changeStyle={changeStyleDone} />
+    <NavigationContainer>
+      <Stack.Navigator>
+        {!isAuthenticated ? (
+          <>
+            <Stack.Screen
+              name="SignIn"
+              component={SignIn}
+              options={{ title: "Prihlásenie" }}
+            />
+            <Stack.Screen
+              name="SignUp"
+              component={SignUp}
+              options={{ title: "Registrácia" }}
+            />
+          </>
+        ) : (
+          <>
+            <Stack.Screen
+              name="Home"
+              component={Home}
+              options={{ title: "Moje úlohy" }}
+            />
+            <Stack.Screen
+              name="Profile"
+              component={Profile}
+              options={{ title: "Profil" }}
+            />
+          </>
         )}
-        keyExtractor={(item) => item.id}
-      />
-    </View>
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#adadad",
-    justifyContent: "center",
-  },
-  input: {
-    borderWidth: 2,
-    borderColor: "#ff0505",
-    borderRadius: 8,
-    width: "85%",
-    height: "10%",
-  },
-  taskContainer: {
-    flex: 3,
-    borderTopWidth: 2,
-    margin: 20,
-    padding: 20,
-  },
-  inputContainer: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    margin: 6,
-  },
-});
+export default function App() {
+  return (
+    <AuthProvider>
+      <Navigation />
+      <StatusBar style="auto" />
+    </AuthProvider>
+  );
+}
