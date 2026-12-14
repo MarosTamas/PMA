@@ -13,24 +13,11 @@ export default function Profile({ navigation }) {
       <Text>Prihlásený ako {user?.email}</Text>
 
       <View style={styles.buttons}>
-        <Button
-          title="Späť na Home (goBack)"
-          onPress={() => navigation.goBack()}
-        />
+        <Button title="Späť na Home " onPress={() => navigation.goBack()} />
 
         <Button
-          title="Otvoriť ďalší Profile (push)"
+          title="Otvoriť ďalší Profile "
           onPress={() => navigation.push("Profile")}
-        />
-
-        <Button
-          title="Návrat na Home (popTo)"
-          onPress={() => navigation.popTo("Home")}
-        />
-
-        <Button
-          title="Návrat na začiatok (popToTop)"
-          onPress={() => navigation.popToTop()}
         />
 
         <Button title="Odhlásiť sa" color="red" onPress={logout} />
