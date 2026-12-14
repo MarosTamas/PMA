@@ -18,7 +18,6 @@ export default function SignUp() {
   const [nacitava, setNacitava] = useState(false);
 
   async function registruj() {
-    // 1 · očisti a over – zlé údaje na server vôbec nepošleme
     const cistyEmail = email.trim().toLowerCase();
 
     if (!cistyEmail.includes("@") || heslo.length < 6) {
@@ -30,17 +29,14 @@ export default function SignUp() {
     setNacitava(true);
 
     try {
-      // 2 · registrácia – POST na Firebase Auth vráti idToken a localId
       const data = await createUser(cistyEmail, heslo);
 
-      // 3 · profil – PUT do users/localId (heslo do databázy NIKDY)
       await ulozProfil(data.localId, data.idToken, {
         meno: meno.trim(),
         email: cistyEmail,
         vytvorene: new Date().toISOString(),
       });
 
-      // 4 · prihlásený – navigácia sama prepne na Home
       authenticate(data);
     } catch (e) {
       setChyba(prelozChybu(e.message));

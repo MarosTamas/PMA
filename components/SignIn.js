@@ -6,8 +6,6 @@ import { AuthContext } from "./AuthContext";
 import { login } from "../util/auth";
 import { prelozChybu } from "../util/chyby";
 
-// Len na testovanie: true = e-mail a heslo sú vopred vyplnené,
-// stačí kliknúť na „Prihlásiť sa“. Pred odovzdaním prepni na false.
 const DEV_SKIP_LOGIN = true;
 const TEST_EMAIL = "test@test.sk";
 const TEST_HESLO = "test123";
